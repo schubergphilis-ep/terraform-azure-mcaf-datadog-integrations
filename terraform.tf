@@ -13,17 +13,13 @@ terraform {
       source  = "hashicorp/azuread"
       version = "~> 3.9"
     }
-    msgraph = {
-      source  = "microsoft/msgraph"
-      version = "0.5.0"
-    }
     time = {
       source  = "hashicorp/time"
       version = "~> 0.14"
     }
     random = {
       source  = "hashicorp/random"
-      version = "3.8.1"
+      version = "~> 3"
     }
   }
 }

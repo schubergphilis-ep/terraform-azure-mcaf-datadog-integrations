@@ -83,6 +83,7 @@ resource "azuread_claims_mapping_policy" "datadog_saml_auth" {
 resource "azuread_service_principal" "datadog_saml_auth" {
   client_id                     = azuread_application.datadog_saml_auth.client_id
   preferred_single_sign_on_mode = "saml"
+  owners = var.owners
 
   app_role_assignment_required = true
   login_url                    = "https://app.${var.datadog_url}/account/login/id/${data.datadog_organization_settings.organization.id}"
@@ -90,6 +91,7 @@ resource "azuread_service_principal" "datadog_saml_auth" {
   feature_tags {
     enterprise            = true
     custom_single_sign_on = true
+    gallery               = false
   }
 }
 
@@ -97,6 +99,7 @@ resource "azuread_application_identifier_uri" "datadog_saml_auth" {
   application_id = azuread_application.datadog_saml_auth.id
   identifier_uri = "https://app.${var.datadog_url}/account/saml/metadata.xml"
 
+  # Force this to be set only after the SP is in SAML mode
   depends_on = [azuread_service_principal.datadog_saml_auth]
 }
 
@@ -111,7 +114,7 @@ resource "time_rotating" "certificate_expiration" {
 
 resource "azuread_service_principal_token_signing_certificate" "saml_signing_cert" {
   service_principal_id = azuread_service_principal.datadog_saml_auth.id
-  display_name         = "CN=DataDog SAML SSO Certificate"
+  display_name         = "CN=${azuread_service_principal.datadog_saml_auth.display_name} SAML SSO Certificate"
   end_date             = time_rotating.certificate_expiration.rotation_rfc3339
 }
 
@@ -142,7 +145,7 @@ resource "time_sleep" "metadata_availability" {
 }
 
 data "http" "datadog_idp_metadata" {
-  url = "https://login.microsoftonline.com/${var.datadog_integration_azure_config.tenant_name}/federationmetadata/2007-06/federationmetadata.xml?appid=${azuread_service_principal.datadog_saml_auth.client_id}"
+  url = "https://login.microsoftonline.com/${var.datadog_tenant_name}/federationmetadata/2007-06/federationmetadata.xml?appid=${azuread_service_principal.datadog_saml_auth.client_id}"
 
   request_headers = {
     Accept = "application/xml"

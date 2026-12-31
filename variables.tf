@@ -1,13 +1,17 @@
-# The variables below are for Datadog
 variable "datadog_organization_name" {
   description = "The Datadog organization name"
   type        = string
 }
 
-# The variables below are for Datadog
 variable "datadog_url" {
   description = "The Datadog organization name"
   type        = string
+}
+
+variable "saml_provider" {
+  description = "saml Provider to use to integrate with Datadog, can be one of type `entra` or `okta`"
+  type = string
+  default = "entra"
 }
 
 variable "datadog_integration_azure_config" {
@@ -32,44 +36,6 @@ variable "datadog_teams" {
     })
   )
   default = {}
-}
-
-# The variables below are for the integration of Datadog with Opsgenie
-variable "opsgenie_integration" {
-  description = "OpsGenie integration configuration"
-  type = list(object({
-    name        = string
-    region      = string
-    secret_name = string
-  }))
-  default = []
-}
-
-# The variables below are for the integration of Datadog with Slack
-variable "slack_integration_pager" {
-  description = "Slack integration configuration for Pager alerts"
-  type = object({
-    account_name     = string
-    channel_name     = string
-    display_message  = bool
-    display_notified = bool
-    display_snapshot = bool
-    display_tags     = bool
-  })
-  default = null
-}
-
-variable "slack_integration_monitoring" {
-  description = "Slack integration configuration for Monitoring"
-  type = object({
-    account_name     = string
-    channel_name     = string
-    display_message  = bool
-    display_notified = bool
-    display_snapshot = bool
-    display_tags     = bool
-  })
-  default = null
 }
 
 # Entra ID
